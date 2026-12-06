@@ -68,7 +68,7 @@ export function hotspotsFor(world) {
         } else if (!w.flags.hasOil) {
           say('Tomas', 'The oil can, Mira. On the shelf, beside the blue jars. Quick now.');
         } else if (!w.flags.hasFlint) {
-          say('Tomas', 'Oil! Good. Now the flint — it is locked in my drawer. The brass key hangs by the lighthouse door, outside.');
+          say('Tomas', 'Oil! Good. The lamp is dark, the storm is coming, and the ships need our light. The flint is locked in my drawer — the brass key hangs by the lighthouse door.');
         } else if (!w.flags.lampLit) {
           say('Tomas', 'That is the flint! Climb to the lamp room. Oil first, then the spark. I will watch the light from here.');
         } else {

@@ -16,7 +16,7 @@ function stageCover(world, dialogue) {
   world.mira.x = 560;
   world.mira.targetX = 560;
   world.mira.facing = 1;
-  say(dialogue, 'Tomas', 'Oil! Good. Now the flint — it is locked in my drawer. The brass key hangs by the lighthouse door, outside.');
+  say(dialogue, 'Tomas', 'Oil! Good. The lamp is dark, the storm is coming, and the ships need our light. The flint is locked in my drawer — the brass key hangs by the lighthouse door.');
   dialogue.shown = dialogue.text.length;
   dialogue.done = true;
   return 'play';

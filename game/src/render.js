@@ -20,10 +20,16 @@ export function createRenderer(canvas) {
 }
 
 function drawHotspotGlow(ctx, spot, time, hovered) {
-  const pulse = 0.5 + 0.3 * Math.sin(time * 3);
+  const pulse = 0.55 + 0.35 * Math.sin(time * 3);
   ctx.save();
+  if (hovered) {
+    ctx.fillStyle = 'rgba(255,233,168,0.14)';
+    ctx.beginPath();
+    ctx.roundRect(spot.x, spot.y, spot.width, spot.height, 10);
+    ctx.fill();
+  }
   ctx.strokeStyle = hovered ? '#ffe9a8' : `rgba(255,233,168,${pulse})`;
-  ctx.lineWidth = hovered ? 4 : 2.5;
+  ctx.lineWidth = hovered ? 5 : 2.5;
   ctx.setLineDash([10, 6]);
   ctx.beginPath();
   ctx.roundRect(spot.x, spot.y, spot.width, spot.height, 10);
@@ -56,6 +62,37 @@ function drawHoverLabel(ctx, label, x, y) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, lx + width / 2, ly + 16);
+  ctx.textBaseline = 'alphabetic';
+}
+
+// Puzzle hotspots that still hold something the player needs get a small
+// persistent label, so the three usable things read at a glance even
+// before the player hovers them. Once the item is taken (or the lamp lit),
+// the label goes away with the job done.
+function puzzleLabelFor(world, spot) {
+  if (spot.id === 'shelf' && !world.flags.hasOil) return 'Oil can';
+  if (spot.id === 'keyhook' && !world.flags.hasKey) return 'Brass key';
+  if (spot.id === 'lamp' && !world.flags.lampLit) return 'The great lamp';
+  return null;
+}
+
+function drawPuzzleLabel(ctx, spot, label) {
+  ctx.font = 'bold 13px Georgia, serif';
+  const width = ctx.measureText(label).width + 20;
+  const cx = spot.x + spot.width / 2;
+  const lx = Math.max(8, Math.min(VIEW_WIDTH - width - 8, cx - width / 2));
+  const ly = spot.y + 2;
+  ctx.fillStyle = 'rgba(20,16,28,0.88)';
+  ctx.beginPath();
+  ctx.roundRect(lx, ly, width, 22, 11);
+  ctx.fill();
+  ctx.strokeStyle = '#c9a227';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, lx + width / 2, ly + 12);
   ctx.textBaseline = 'alphabetic';
 }
 
@@ -192,10 +229,9 @@ function drawWin(ctx, world, time) {
   ctx.font = '22px Georgia, serif';
   ctx.fillText('The beam sweeps the storm sea, and somewhere out there', 640, 360);
   ctx.fillText('a ship turns for home. Gull Rock is awake again.', 640, 392);
-  const minutes = Math.max(1, Math.round((performance.now() - world.startedAt) / 60000));
   ctx.fillStyle = '#ffb347';
   ctx.font = '19px Georgia, serif';
-  ctx.fillText(`Finished in ${world.steps} steps, about ${minutes} minute${minutes === 1 ? '' : 's'}.`, 640, 450);
+  ctx.fillText(`Finished in ${world.steps} steps. Mira did it — keeper of Gull Rock, at last.`, 640, 450);
   const pulse = 0.65 + 0.35 * Math.sin(time * 3);
   ctx.globalAlpha = pulse;
   ctx.fillStyle = '#f5ead2';
@@ -216,6 +252,10 @@ export function drawWorld(ctx, world, screen, dialogue, inventory, hover, time) 
   if (screen === SCREEN_PLAY) {
     const spots = world.__spots ?? [];
     for (const spot of spots) drawHotspotGlow(ctx, spot, time, hover !== null && hover.id === spot.id);
+    for (const spot of spots) {
+      const label = puzzleLabelFor(world, spot);
+      if (label !== null) drawPuzzleLabel(ctx, spot, label);
+    }
     if (hover !== null) {
       const label = inventory.selected !== null ? `Use ${itemLabel(inventory.selected)} on ${hover.label}` : hover.label;
       // Hotspots near the top get their label underneath, clear of the dialogue bar.
